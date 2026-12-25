@@ -1,0 +1,616 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE WRONG ROOM</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #090b10;
+    color: #f1f1f1;
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+#app {
+    max-width: 950px;
+    margin: auto;
+    padding: 35px 22px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #242832;
+    padding-bottom: 20px;
+}
+
+.logo {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 4px;
+}
+
+.logo span {
+    color: #e5a44c;
+}
+
+.small {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #777f91;
+}
+
+.screen {
+    display: none;
+    padding-top: 65px;
+    text-align: center;
+}
+
+.screen.active {
+    display: block;
+}
+
+.eyebrow {
+    color: #e5a44c;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: clamp(42px, 8vw, 75px);
+    line-height: 1;
+    letter-spacing: -3px;
+    font-weight: 800;
+}
+
+h1 span {
+    color: #e5a44c;
+}
+
+.description {
+    color: #9299a8;
+    line-height: 1.8;
+    max-width: 480px;
+    margin: 22px auto 35px;
+    font-size: 14px;
+}
+
+.primary, .secondary {
+    padding: 15px 28px;
+    border: 1px solid #e5a44c;
+    background: #e5a44c;
+    color: #090b10;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 2px;
+    transition: .2s;
+}
+
+.primary:hover {
+    background: #ffc16c;
+    transform: translateY(-2px);
+}
+
+.secondary {
+    background: transparent;
+    color: #e5a44c;
+}
+
+.secondary:hover {
+    background: #e5a44c;
+    color: #090b10;
+}
+
+.mode-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: #9da4b3;
+}
+
+.game-info strong {
+    color: #e5a44c;
+}
+
+.rule-box {
+    border: 1px solid #303542;
+    background: #11151e;
+    padding: 28px 15px;
+    margin: 25px auto 30px;
+    max-width: 650px;
+}
+
+.rule-box p {
+    color: #9299a8;
+    font-size: 12px;
+    margin-bottom: 12px;
+    font-family: 'Space Mono', monospace;
+}
+
+.rule-box h2 {
+    font-size: clamp(20px, 4vw, 29px);
+    color: #e5a44c;
+}
+
+.doors {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.door {
+    min-height: 155px;
+    border: 1px solid #303542;
+    background: #11151e;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transition: .2s;
+}
+
+.door:hover:not(:disabled) {
+    border-color: #e5a44c;
+    background: #1b202b;
+    transform: translateY(-5px);
+}
+
+.door:disabled {
+    cursor: default;
+    opacity: .65;
+}
+
+.symbol {
+    font-size: 38px;
+}
+
+.door-label {
+    font-family: 'Space Mono', monospace;
+    color: #777f91;
+    font-size: 10px;
+}
+
+.feedback {
+    min-height: 45px;
+    margin: 24px auto;
+    font-size: 14px;
+    color: #e5a44c;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+    flex-wrap: wrap;
+    margin: 30px 0;
+}
+
+.stat strong {
+    display: block;
+    font-size: 26px;
+    color: #e5a44c;
+}
+
+.stat small {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: #777f91;
+}
+
+#endTitle {
+    font-size: 45px;
+    margin-bottom: 20px;
+}
+
+@media(max-width:550px) {
+    .doors {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .door {
+        min-height: 130px;
+    }
+    .screen {
+        padding-top: 45px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+<header>
+    <div class="logo">THE <span>WRONG</span> ROOM</div>
+    <div class="small">VERSION 1.0</div>
+</header>
+
+<!-- HOME SCREEN -->
+<section id="home" class="screen active">
+
+    <div class="eyebrow">AN EXPERIMENT IN SURVIVAL</div>
+
+    <h1>EVERY DOOR<br>IS A <span>MISTAKE.</span></h1>
+
+    <p class="description">
+        Ten rooms. Four doors. One correct choice.
+        Read the rules carefully. Trust your instincts.
+        Whatever you do, don't enter the wrong room.
+    </p>
+
+    <div class="mode-buttons">
+        <button class="primary" onclick="startGame('solo')">
+            SOLO MODE
+        </button>
+
+        <button class="secondary" onclick="startGame('multi')">
+            MULTIPLAYER
+        </button>
+    </div>
+
+    <p class="small" style="margin-top:35px">
+        MULTIPLAYER IS LOCAL · TAKE TURNS ON ONE DEVICE
+    </p>
+</section>
+
+<!-- GAME SCREEN -->
+<section id="game" class="screen">
+
+    <div class="game-info">
+        <div>ROOM <strong id="roomNumber">01 / 10</strong></div>
+        <div>PLAYER <strong id="playerName">YOU</strong></div>
+        <div>SCORE <strong id="score">0</strong></div>
+        <div>LIVES <strong id="lives">3</strong></div>
+    </div>
+
+    <div class="eyebrow">ROOM INVESTIGATION</div>
+
+    <h1 style="font-size:45px">CHOOSE YOUR <span>DOOR.</span></h1>
+
+    <div class="rule-box">
+        <p>THE RULE OF THIS ROOM</p>
+        <h2 id="ruleText">Find the correct door.</h2>
+    </div>
+
+    <div class="doors" id="doors"></div>
+
+    <div class="feedback" id="feedback">
+        Study the clues before making your choice.
+    </div>
+
+    <p class="small">THERE IS ONLY ONE CORRECT ANSWER.</p>
+
+</section>
+
+<!-- END SCREEN -->
+<section id="end" class="screen">
+
+    <div class="eyebrow">INVESTIGATION COMPLETE</div>
+
+    <h1 id="endTitle">YOU ESCAPED.</h1>
+
+    <p class="description" id="endDescription"></p>
+
+    <div class="stats">
+        <div class="stat">
+            <strong id="finalScore">0</strong>
+            <small>FINAL SCORE</small>
+        </div>
+        <div class="stat">
+            <strong id="finalRooms">0</strong>
+            <small>ROOMS CLEARED</small>
+        </div>
+    </div>
+
+    <button class="primary" onclick="showScreen('home')">
+        PLAY AGAIN
+    </button>
+
+</section>
+
+</div>
+
+<script>
+const symbols = [
+    { name: "CIRCLE", icon: "○" },
+    { name: "TRIANGLE", icon: "△" },
+    { name: "SQUARE", icon: "□" },
+    { name: "DIAMOND", icon: "◇" }
+];
+
+const colors = [
+    { name: "RED", code: "#ed6262" },
+    { name: "BLUE", code: "#5c9df2" },
+    { name: "GREEN", code: "#64cf91" },
+    { name: "YELLOW", code: "#e5c75a" }
+];
+
+let mode = "solo";
+let room = 1;
+let score = 0;
+let lives = 3;
+let cleared = 0;
+let currentPlayer = 1;
+let players = [
+    { name: "PLAYER 1", score: 0, lives: 3, cleared: 0 },
+    { name: "PLAYER 2", score: 0, lives: 3, cleared: 0 }
+];
+
+let correctDoor = null;
+let locked = false;
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+}
+
+function startGame(selectedMode) {
+    mode = selectedMode;
+    room = 1;
+    score = 0;
+    lives = 3;
+    cleared = 0;
+    currentPlayer = 1;
+
+    players = [
+        { name: "PLAYER 1", score: 0, lives: 3, cleared: 0 },
+        { name: "PLAYER 2", score: 0, lives: 3, cleared: 0 }
+    ];
+
+    showScreen("game");
+    createRoom();
+}
+
+function shuffle(array) {
+    return [...array].sort(() => Math.random() - 0.5);
+}
+
+function createRoom() {
+    locked = false;
+
+    if (mode === "solo") {
+        if (room > 10 || lives <= 0) {
+            finishGame();
+            return;
+        }
+    } else {
+        if (players.every(p => p.lives <= 0 || p.cleared >= 10)) {
+            finishGame();
+            return;
+        }
+
+        if (players[currentPlayer - 1].lives <= 0 ||
+            players[currentPlayer - 1].cleared >= 10) {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+        }
+
+        const player = players[currentPlayer - 1];
+
+        room = player.cleared + 1;
+        score = player.score;
+        lives = player.lives;
+    }
+
+    document.getElementById("roomNumber").textContent =
+        String(room).padStart(2, "0") + " / 10";
+
+    document.getElementById("playerName").textContent =
+        mode === "solo" ? "YOU" : "PLAYER " + currentPlayer;
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("lives").textContent = lives;
+
+    document.getElementById("feedback").textContent =
+        "Study the clues before making your choice.";
+
+    generatePuzzle();
+}
+
+function generatePuzzle() {
+    const targetSymbol = symbols[Math.floor(Math.random() * 4)];
+    const targetColor = colors[Math.floor(Math.random() * 4)];
+
+    let ruleType = Math.floor(Math.random() * 2);
+
+    let rule;
+
+    if (ruleType === 0) {
+        rule = {
+            text: "Choose the door with the " +
+                targetSymbol.name.toLowerCase() + ".",
+            type: "symbol",
+            target: targetSymbol.name
+        };
+    } else {
+        rule = {
+            text: "Choose the " + targetColor.name.toLowerCase() +
+                " door.",
+            type: "color",
+            target: targetColor.name
+        };
+    }
+
+    document.getElementById("ruleText").textContent = rule.text;
+
+    let correct = {
+        symbol: targetSymbol,
+        color: targetColor
+    };
+
+    let options = [correct];
+
+    while (options.length < 4) {
+        let s = symbols[Math.floor(Math.random() * 4)];
+        let c = colors[Math.floor(Math.random() * 4)];
+
+        let duplicate = options.some(o =>
+            o.symbol.name === s.name &&
+            o.color.name === c.name
+        );
+
+        if (!duplicate) {
+            options.push({ symbol: s, color: c });
+        }
+    }
+
+    options = shuffle(options);
+
+    correctDoor = options.findIndex(option =>
+        rule.type === "symbol"
+            ? option.symbol.name === rule.target
+            : option.color.name === rule.target
+    );
+
+    const doors = document.getElementById("doors");
+    doors.innerHTML = "";
+
+    options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "door";
+
+        button.innerHTML = `
+            <div class="symbol" style="color:${option.color.code}">
+                ${option.symbol.icon}
+            </div>
+            <div class="door-label">DOOR 0${index + 1}</div>
+        `;
+
+        button.onclick = () => chooseDoor(index);
+
+        doors.appendChild(button);
+    });
+}
+
+function chooseDoor(index) {
+    if (locked) return;
+    locked = true;
+
+    const buttons = document.querySelectorAll(".door");
+
+    buttons.forEach(button => button.disabled = true);
+
+    const feedback = document.getElementById("feedback");
+
+    let player = mode === "multi"
+        ? players[currentPlayer - 1]
+        : null;
+
+    if (index === correctDoor) {
+        score += room * 100;
+        cleared++;
+
+        feedback.textContent = "CORRECT. THE DOOR OPENS.";
+
+        if (player) {
+            player.score = score;
+            player.cleared = cleared;
+        }
+
+        document.getElementById("score").textContent = score;
+
+    } else {
+        lives--;
+
+        feedback.textContent = "WRONG DOOR. TRY TO BE MORE CAREFUL.";
+
+        if (player) {
+            player.lives = lives;
+        }
+
+        document.getElementById("lives").textContent = lives;
+    }
+
+    buttons[index].style.borderColor =
+        index === correctDoor ? "#64cf91" : "#ed6262";
+
+    buttons[correctDoor].style.borderColor = "#64cf91";
+
+    setTimeout(() => {
+        if (mode === "solo") {
+            room++;
+            createRoom();
+        } else {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            createRoom();
+        }
+    }, 1400);
+}
+
+function finishGame() {
+    showScreen("end");
+
+    if (mode === "solo") {
+        document.getElementById("endTitle").textContent =
+            cleared === 10 ? "YOU ESCAPED." : "GAME OVER.";
+
+        document.getElementById("endDescription").textContent =
+            cleared === 10
+                ? "You survived all ten rooms. The building has released you."
+                : "The building won this time. Every mistake brought you closer to the end.";
+
+        document.getElementById("finalScore").textContent = score;
+        document.getElementById("finalRooms").textContent = cleared;
+
+    } else {
+        const p1 = players[0];
+        const p2 = players[1];
+
+        let winner = p1.score === p2.score
+            ? "IT'S A DRAW."
+            : p1.score > p2.score
+                ? "PLAYER 1 WINS."
+                : "PLAYER 2 WINS.";
+
+        document.getElementById("endTitle").textContent = winner;
+
+        document.getElementById("endDescription").textContent =
+            "Player 1: " + p1.score + " points | Player 2: " +
+            p2.score + " points.";
+
+        document.getElementById("finalScore").textContent =
+            Math.max(p1.score, p2.score);
+
+        document.getElementById("finalRooms").textContent =
+            p1.cleared + p2.cleared;
+    }
+}
+</script>
+
+</body>
+</html>
